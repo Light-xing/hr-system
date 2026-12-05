@@ -1,0 +1,78 @@
+// 数字卡片：标签在上，DIN 数字在下；整块可点的卡片右上角有箭头
+@use '../abstracts' as a;
+
+.stat {
+  @include a.card-surface;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: a.space(1);
+  min-inline-size: 0;
+  padding: a.space(4) 20px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.stat__label {
+  @include a.type(small);
+  color: var(--color-text-secondary);
+}
+
+.stat__value {
+  @include a.num-display;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: a.space(1) a.space(2);
+  font-size: a.type-size(num-lg);
+  line-height: a.leading(num-lg);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+
+  // 数字卡片里的徽章放大一档
+  .badge {
+    block-size: 24px;
+    padding: 0 8px;
+    font-size: a.type-size(small);
+  }
+
+  .badge--grade {
+    block-size: 28px;
+    min-inline-size: 36px;
+    font-size: 1rem;
+  }
+}
+
+.stat__meta {
+  @include a.type(caption);
+  color: var(--color-text-secondary);
+}
+
+.stat--link {
+  padding-inline-end: 40px;
+  transition: border-color a.$dur-fast ease-out, background-color a.$dur-fast ease-out;
+
+  &::after {
+    @include a.icon(chevron-right, 16px);
+    content: '';
+    position: absolute;
+    inset-block-start: a.space(4);
+    inset-inline-end: a.space(4);
+    color: var(--color-text-tertiary);
+    transition: color a.$dur-fast ease-out;
+
+    @include a.motion-safe {
+      transition: color a.$dur-fast ease-out, translate a.$dur-fast ease-out;
+    }
+  }
+
+  @include a.hover {
+    border-color: var(--color-accent-border);
+
+    &::after {
+      color: var(--color-accent-text);
+      translate: 2px 0;
+    }
+  }
+}

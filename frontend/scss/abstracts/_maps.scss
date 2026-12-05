@@ -1,0 +1,184 @@
+// ============================================================
+// 第二层：语义 token 与业务枚举的配色映射。
+// base/_root.scss 用 @each 把这些 map 输出为 :root 上的 CSS 自定义属性，
+// 组件只引用 var(--color-*) 等变量；ECharts 主题在运行时读取同一批变量。
+// ============================================================
+@use 'sass:map';
+@use 'tokens' as t;
+
+@function p($key) {
+  @return map.get(t.$palette, $key);
+}
+
+// —— 语义颜色：按角色命名，输出为 --color-<角色>
+$semantic-colors: (
+  // 表面
+  'bg-page':             p('neutral-50'),
+  'bg-surface':          p('neutral-0'),
+  'bg-subtle':           p('neutral-100'),
+  'bg-selected':         p('neutral-200'),
+  // 文字
+  'text-primary':        p('neutral-900'),
+  'text-secondary':      p('neutral-600'),
+  'text-tertiary':       p('neutral-500'),
+  'text-on-accent':      p('neutral-0'),
+  // 边线
+  'border-separator':    p('neutral-200'),
+  'border':              p('neutral-300'),
+  'border-strong':       p('neutral-500'),
+  'focus':               p('indigo-600'),
+  // 主色：只表示“可以操作 / 当前位置”
+  'accent-subtle':       p('indigo-50'),
+  'accent-subtle-hover': p('indigo-100'),
+  'accent-border':       p('indigo-300'),
+  'accent-solid':        p('indigo-600'),
+  'accent-solid-hover':  p('indigo-700'),
+  'accent-text':         p('indigo-600'),
+  'accent-text-strong':  p('indigo-800'),
+  // 状态
+  'success-subtle':      p('green-50'),
+  'success-border':      p('green-200'),
+  'success-solid':       p('green-600'),
+  'success-text':        p('green-800'),
+  'warning-subtle':      p('amber-50'),
+  'warning-border':      p('amber-200'),
+  'warning-solid':       p('amber-500'),
+  'warning-text':        p('amber-800'),
+  'danger-subtle':       p('red-50'),
+  'danger-border':       p('red-200'),
+  'danger-solid':        p('red-600'),
+  'danger-solid-hover':  p('red-700'),
+  'danger-text':         p('red-800'),
+  // 提示信息用中性色，不另设色相
+  'info-subtle':         p('neutral-100'),
+  'info-border':         p('neutral-300'),
+  'info-text':           p('neutral-600'),
+  // 遮罩
+  'overlay':             rgb(31 41 51 / 0.42),
+);
+
+// —— 状态徽章：data-status 的取值 → (底色, 文字色, 是否划线)
+$status-colors: (
+  // 业绩
+  'PENDING':     (bg: p('amber-50'),    fg: p('amber-800')),
+  'CONFIRMED':   (bg: p('green-50'),    fg: p('green-800')),
+  'REJECTED':    (bg: p('red-50'),      fg: p('red-800')),
+  // 员工
+  'ACTIVE':      (bg: p('green-50'),    fg: p('green-800')),
+  'RESIGNED':    (bg: p('neutral-100'), fg: p('neutral-600')),
+  // 奖励
+  'DRAFT':       (bg: p('neutral-100'), fg: p('neutral-600')),
+  'GRANTED':     (bg: p('green-50'),    fg: p('green-800')),
+  'CANCELLED':   (bg: p('neutral-100'), fg: p('neutral-600'), strike: true),
+  // 绩效周期
+  'OPEN':        (bg: p('green-50'),    fg: p('green-800')),
+  'CALIBRATING': (bg: p('amber-50'),    fg: p('amber-800')),
+  'CLOSED':      (bg: p('neutral-100'), fg: p('neutral-600')),
+  // 回聘意见
+  'YES':         (bg: p('green-50'),    fg: p('green-800')),
+  'NO':          (bg: p('red-50'),      fg: p('red-800')),
+  'TBD':         (bg: p('neutral-100'), fg: p('neutral-600')),
+  // 股票归属
+  'VESTED':      (bg: p('green-50'),    fg: p('green-800')),
+  'FORFEITED':   (bg: p('neutral-100'), fg: p('neutral-600'), strike: true),
+  // 页面专属
+  'MUST_CHANGE': (bg: p('amber-50'),    fg: p('amber-800')),
+  'CAPPED':      (bg: p('amber-50'),    fg: p('amber-800')),
+);
+
+// —— 绩效档：深浅表示高低。高档绿、中档蓝、低档橙红（文档 01 §6.2），
+//    两端（O、F）用实色填充，越靠中间越浅。每对文字/底色 ≥ 5.6:1。
+$grade-colors: (
+  'O':  (bg: #1f772e, fg: #ffffff, bucket: 'HIGH'),
+  'E+': (bg: #b2e6b5, fg: #14501e, bucket: 'HIGH'),
+  'E':  (bg: #e2f7e2, fg: #1d5f27, bucket: 'HIGH'),
+  'M+': (bg: #b2dcf9, fg: #00486a, bucket: 'MID'),
+  'M':  (bg: #e2f3ff, fg: #00567e, bucket: 'MID'),
+  'M-': (bg: #ffece0, fg: #854408, bucket: 'LOW'),
+  'I':  (bg: #ffc49d, fg: #6f3600, bucket: 'LOW'),
+  'F':  (bg: #b32322, fg: #ffffff, bucket: 'LOW'),
+);
+
+// —— 强制分布三档在图表中的颜色（白底均 ≥ 4.1:1）
+$bucket-colors: (
+  'HIGH': #278b38,
+  'MID':  #107db2,
+  'LOW':  #c16300,
+);
+
+// —— CR 区间徽章：低于中位（偏低）需关注，居中为合理，偏高为中性
+$zone-colors: (
+  'LOW':  (bg: #ffece0, fg: #854408),
+  'MID':  (bg: #e2f7e2, fg: #1d5f27),
+  'HIGH': (bg: #e6ecf3, fg: p('neutral-600')),
+);
+
+// —— 司龄勋章（印章填充色，印文为白字）。文档示例值 year1 #F08C00 上的白字只有 2.48:1，
+//    在同一色相上压暗到 #be6600（4.13:1）；year3、year5 沿用文档值。
+$medal-colors: (
+  'year1': #be6600,
+  'year3': #9c36b5,
+  'year5': #c92a2a,
+);
+
+// —— 时间轴事件（白底均 ≥ 4.1:1，节点同时有文字类型，不只靠颜色）
+$event-colors: (
+  'WORK':      #6a7683,
+  'HIRE':      #3b5bdb,
+  'RAISE':     #278b38,
+  'PROMOTION': #9c36b5,
+  'RATING':    #008399,
+  'REWARD':    #b96a00,
+  'ANNIV':     #c92a2a,
+);
+
+// —— 角色与奖励类型属于“类别”，徽章用中性底 + 彩色圆点
+$role-dots: (
+  'MANAGER':  #9c36b5,
+  'HR':       #008399,
+  'EMPLOYEE': #838d9a,
+);
+$type-dots: (
+  'CASH':  #b96a00,
+  'BONUS': #3b5bdb,
+  'STOCK': #278b38,
+);
+
+// —— 图表分类色（数据分析最多 8 名员工、总包 5 项构成）。
+//    候选色相在 OKLCH 中生成（L 0.50–0.63、C ≥ 0.10，白底均 ≥ 3:1），
+//    用 dataviz 的 validate_palette.js 枚举 5040 种排列选定顺序：
+//    相邻（含首尾，供饼图）色盲模拟 ΔE ≥ 9.0、正常视觉 ΔE ≥ 19.2。红色放最后，避免被读成警告。
+$chart-colors: (
+  1: #236bcf, // 蓝
+  2: #d06217, // 橙
+  3: #008d85, // 青
+  4: #b08000, // 金
+  5: #c43783, // 品红
+  6: #2b8a36, // 绿
+  7: #763ebd, // 紫
+  8: #c92f33, // 红
+);
+
+// —— 空状态插图：data-kind → 插图名（插图本身在 _icons.scss）
+$empty-kinds: (
+  'history':             'briefcase',
+  'achievement':         'flag',
+  'achievements':        'flag',
+  'timeline':            'route',
+  'stock':               'candles',
+  'employees':           'people',
+  'users':               'people',
+  'pay-items':           'coins',
+  'salary':              'coins',
+  'salary-history':      'coins',
+  'salary-candidates':   'coins',
+  'package-composition': 'coins',
+  'perf':                'chart',
+  'recent-ratings':      'chart',
+  'analytics':           'chart',
+  'calibrate':           'scale',
+  'rewards':             'gift',
+  'rewards-drafts':      'gift',
+  'rewards-history':     'gift',
+  'resigned':            'archive',
+);

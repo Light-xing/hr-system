@@ -1,0 +1,69 @@
+// 图表容器：高度由样式决定（ECharts 按容器尺寸绘制），窗口变化时由页面脚本 resize()
+@use '../abstracts' as a;
+
+.chart {
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 300px;
+}
+
+.chart--tall {
+  block-size: 420px;
+}
+
+@include a.narrow(560px) {
+  .chart {
+    block-size: 260px;
+  }
+}
+
+// 重新取数时保留上一帧、半透明（不闪骨架屏，不跳布局）
+.is-loading .chart,
+.chart.is-loading {
+  opacity: 0.5;
+  transition: opacity a.$dur-fast ease-out;
+}
+
+// —— 图表提示框（chart-theme.js 的 tooltipEl 生成）：数值在前，名称在后，系列色用短线标出
+.chart-tip {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 140px;
+  font-size: a.type-size(caption);
+  line-height: 1.5;
+}
+
+.chart-tip__title {
+  @include a.num;
+  margin-block-end: 2px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.chart-tip__row {
+  display: grid;
+  grid-template-columns: 12px auto 1fr;
+  align-items: center;
+  gap: a.space(2);
+}
+
+.chart-tip__key {
+  inline-size: 12px;
+  block-size: 2px;
+  border-radius: 1px;
+  background: var(--color-text-tertiary);
+}
+
+.chart-tip__value {
+  @include a.num;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.chart-tip__name {
+  color: var(--color-text-secondary);
+}
+
+.chart-tip__value--text {
+  font-family: var(--font-sans);
+}

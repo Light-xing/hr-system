@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 自定义 EL 函数：<%@ taglib prefix="f" uri="urn:hr:fn" %> -->
+<taglib xmlns="https://jakarta.ee/xml/ns/jakartaee"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-jsptaglibrary_3_0.xsd"
+        version="3.0">
+  <tlib-version>1.0</tlib-version>
+  <short-name>f</short-name>
+  <uri>urn:hr:fn</uri>
+
+  <function>
+    <description>LocalDateTime → yyyy-MM-dd HH:mm；LocalDate → yyyy-MM-dd</description>
+    <name>dt</name>
+    <function-class>com.hr.util.ElFunctions</function-class>
+    <function-signature>java.lang.String dt(java.lang.Object)</function-signature>
+  </function>
+  <function>
+    <description>日期 → 2026年11月6日</description>
+    <name>cnDate</name>
+    <function-class>com.hr.util.ElFunctions</function-class>
+    <function-signature>java.lang.String cnDate(java.lang.Object)</function-signature>
+  </function>
+  <function>
+    <description>金额 → ¥26,000.00</description>
+    <name>money</name>
+    <function-class>com.hr.util.ElFunctions</function-class>
+    <function-signature>java.lang.String money(java.lang.Object)</function-signature>
+  </function>
+  <function>
+    <description>数字 → 26,000（整数不带小数）</description>
+    <name>num</name>
+    <function-class>com.hr.util.ElFunctions</function-class>
+    <function-signature>java.lang.String num(java.lang.Object)</function-signature>
+  </function>
+  <function>
+    <description>比例 → 百分比，0.1 → 10.0%</description>
+    <name>pct</name>
+    <function-class>com.hr.util.ElFunctions</function-class>
+    <function-signature>java.lang.String pct(java.lang.Object)</function-signature>
+  </function>
+  <function>
+    <description>对象 → HTML 安全的 JSON（用于内嵌 script type=application/json）</description>
+    <name>json</name>
+    <function-class>com.hr.util.ElFunctions</function-class>
+    <function-signature>java.lang.String json(java.lang.Object)</function-signature>
+  </function>
+  <function>
+    <description>集合是否包含某值（按 toString 比较）</description>
+    <name>contains</name>
+    <function-class>com.hr.util.ElFunctions</function-class>
+    <function-signature>boolean contains(java.util.Collection, java.lang.Object)</function-signature>
+  </function>
+</taglib>

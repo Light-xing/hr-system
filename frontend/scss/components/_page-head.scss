@@ -1,0 +1,68 @@
+// 内容区顶部的小标题行（页面主标题已在顶栏）与列表筛选条
+@use '../abstracts' as a;
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: a.space(3) a.space(5);
+}
+
+.page-head__title {
+  @include a.type(lead);
+  font-weight: 600;
+}
+
+.page-head__meta {
+  @include a.type(small);
+  display: flex;
+  flex-wrap: wrap;
+  gap: a.space(1) a.space(4);
+  margin-block-start: a.space(1);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.page-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: a.space(2);
+  margin-inline-start: auto;
+
+  > form {
+    display: inline-flex;
+  }
+}
+
+// —— 筛选条（GET 表单）
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: a.space(3);
+
+  > .form__field {
+    flex: 0 1 220px;
+  }
+
+  > .select {
+    inline-size: auto;
+    min-inline-size: 160px;
+    max-inline-size: 280px;
+  }
+
+  > .input[type='search'],
+  > .form__field:has(> .input[type='search']) {
+    flex: 0 1 240px;
+  }
+
+  // 筛选按钮与控件同高
+  .btn,
+  .btn--sm {
+    min-block-size: a.$control-height;
+    padding: 0 14px;
+    font-size: a.type-size(body);
+  }
+}

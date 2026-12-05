@@ -1,0 +1,30 @@
+// 空状态：没有可见文字（GUI 约束），用“虚线空槽 + 线描插图”表达“这里还没有内容”。
+// 插图按 data-kind 选择（映射在 abstracts/_maps.scss 的 $empty-kinds）。
+@use '../abstracts' as a;
+
+.empty {
+  display: grid;
+  place-items: center;
+  min-block-size: 200px;
+  padding: a.space(6);
+  color: var(--color-text-tertiary);
+  border: 1.5px dashed var(--color-border);
+  border-radius: a.radius(lg);
+
+  &::before {
+    @include a.icon(folder, 56px);
+    content: '';
+  }
+
+  @each $kind, $art in a.$empty-kinds {
+    &[data-kind='#{$kind}']::before {
+      mask-image: a.svg-url(a.icon-svg($art));
+    }
+  }
+}
+
+// 卡片、标签页里的空状态矮一些
+.card .empty,
+.tabs__panel .empty {
+  min-block-size: 160px;
+}

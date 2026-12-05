@@ -1,0 +1,45 @@
+// 我的总包（F3）：总包金额 + 构成表在左，构成环形图在右；归属与历年通栏
+@use '../abstracts' as a;
+
+.package {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: a.space(5);
+  align-items: start;
+
+  > section:nth-of-type(n + 2) {
+    grid-column: 1 / -1;
+  }
+
+  // 构成环形图单独成卡，与左侧卡片等高
+  > .chart[data-chart='composition'] {
+    @include a.card-surface;
+    align-self: stretch;
+    block-size: auto;
+    min-block-size: 340px;
+    padding: a.space(2);
+  }
+}
+
+// 总包金额：这一页的主角
+.package__total {
+  padding: 0;
+  background: none;
+  border: 0;
+
+  .stat__value {
+    font-size: a.type-size(num-xl);
+    line-height: a.leading(num-xl);
+    letter-spacing: -0.01em;
+  }
+}
+
+@include a.narrow(800px) {
+  .package {
+    grid-template-columns: minmax(0, 1fr);
+
+    > .chart[data-chart='composition'] {
+      min-block-size: 300px;
+    }
+  }
+}

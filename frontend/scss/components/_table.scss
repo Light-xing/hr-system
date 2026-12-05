@@ -1,0 +1,122 @@
+// 数据表：表头浅灰底，行间细线；数字列右对齐、等宽数字；横向放不下时容器内滚动
+@use '../abstracts' as a;
+
+.table-wrap {
+  min-inline-size: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: a.radius(lg);
+  scrollbar-width: thin;
+}
+
+.table {
+  inline-size: 100%;
+
+  th,
+  td {
+    padding: a.space(3) a.space(4);
+    text-align: start;
+    vertical-align: middle;
+    border-block-end: 1px solid var(--color-border-separator);
+  }
+
+  th {
+    @include a.type(small);
+    padding-block: 10px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    background: var(--color-bg-subtle);
+  }
+
+  tbody tr:last-child td {
+    border-block-end: 0;
+  }
+
+  tbody tr {
+    transition: background-color 100ms ease-out;
+  }
+
+  @media (hover: hover) {
+    tbody tr:hover {
+      background: var(--color-bg-page);
+    }
+  }
+
+  tfoot td {
+    font-weight: 600;
+    border-block-start: 1px solid var(--color-border);
+    border-block-end: 0;
+  }
+
+  // 行状态：不可操作（如不可定档）
+  tr.is-disabled td {
+    color: var(--color-text-secondary);
+    background: var(--color-bg-page);
+  }
+
+  // 行状态：已勾选（check-all.js 维护）
+  tr.is-selected td {
+    background: var(--color-accent-subtle);
+  }
+
+  // 行状态：当前项（如当前职级）
+  tr.is-current td {
+    font-weight: 500;
+    background: var(--color-accent-subtle);
+  }
+
+  tr.is-current td:first-child {
+    box-shadow: inset 3px 0 0 var(--color-accent-solid);
+  }
+}
+
+.table__num {
+  @include a.num;
+  text-align: end !important;
+  white-space: nowrap;
+}
+
+.table__nowrap {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table__text {
+  min-inline-size: 12em;
+  max-inline-size: 32em;
+  overflow-wrap: anywhere;
+}
+
+.table__actions {
+  text-align: end !important;
+  white-space: nowrap;
+
+  > * + * {
+    margin-inline-start: a.space(1);
+  }
+
+  > form {
+    display: inline-flex;
+  }
+
+  // 行内操作是导航或轻操作：去掉描边，用主色文字，悬停出底色
+  .btn--ghost {
+    color: var(--color-accent-text);
+    border-color: transparent;
+
+    @include a.hover {
+      color: var(--color-accent-text-strong);
+      background: var(--color-accent-subtle);
+    }
+  }
+}
+
+// 表格里的勾选列收窄
+.table th:has(> input[type='checkbox']),
+.table td:has(> input[type='checkbox']) {
+  inline-size: 1%;
+  padding-inline-end: 0;
+}

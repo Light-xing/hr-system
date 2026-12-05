@@ -1,0 +1,65 @@
+// 原生 <details> 展开：表格里长文本的“展开”，以及小号的锁定标记、一次性口令
+@use '../abstracts' as a;
+
+details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  font-weight: 500;
+  color: var(--color-accent-text);
+  border-radius: a.radius(sm);
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::after {
+    @include a.icon(chevron-down, 14px);
+    content: '';
+
+    @include a.motion-safe {
+      transition: rotate a.$dur-fast ease-out;
+    }
+  }
+
+  @include a.hover {
+    color: var(--color-accent-text-strong);
+  }
+}
+
+details[open] > summary::after {
+  rotate: 180deg;
+}
+
+// 表格里展开的长文本
+td details > .prose {
+  @include a.type(small);
+  margin-block-start: a.space(2);
+  padding: 10px a.space(3);
+  color: var(--color-text-primary);
+  background: var(--color-bg-subtle);
+  border-radius: a.radius(md);
+}
+
+// 锁定图标（无文字，aria-label="已锁定"）
+.lock-mark {
+  @include a.icon(lock, 14px);
+  margin-inline-start: 6px;
+  vertical-align: -2px;
+  color: var(--color-text-secondary);
+}
+
+// 只显示一次的临时口令：虚线框像一张撕下来的票据
+.secret {
+  display: inline-block;
+  padding: 3px 10px;
+  margin-inline-end: a.space(2);
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+  border: 1.5px dashed var(--color-warning-solid);
+  border-radius: a.radius(md);
+  user-select: all;
+}

@@ -1,0 +1,72 @@
+// ============================================================
+// 函数：取 token、生成 CSS 变量名、把 SVG 编码成 data URI
+// ============================================================
+@use 'sass:map';
+@use 'sass:string';
+@use 'tokens' as t;
+
+// 间距：space(4) → 16px
+@function space($step) {
+  @if not map.has-key(t.$space, $step) {
+    @error 'space(#{$step}) 不在间距刻度 #{map.keys(t.$space)} 中';
+  }
+  @return map.get(t.$space, $step);
+}
+
+// 圆角：radius(lg) → 12px
+@function radius($key) {
+  @return map.get(t.$radius, $key);
+}
+
+// 层级：z(dialog) → 100
+@function z($layer) {
+  @return map.get(t.$z, $layer);
+}
+
+// 字号与行高：type-size(body) → 0.875rem
+@function type-size($role) {
+  @return map.get(t.$type, $role, size);
+}
+@function leading($role) {
+  @return map.get(t.$type, $role, leading);
+}
+
+// 断点：bp(md) → 900px
+@function bp($key) {
+  @return map.get(t.$breakpoints, $key);
+}
+
+// 绩效档里有 + / -，不能直接作 CSS 变量名：E+ → E-plus，M- → M-minus
+@function slug($grade) {
+  $s: '#{$grade}';
+  $last: string.slice($s, -1);
+  @if $last == '+' {
+    @return string.slice($s, 1, -2) + '-plus';
+  }
+  @if $last == '-' {
+    @return string.slice($s, 1, -2) + '-minus';
+  }
+  @return $s;
+}
+
+// 字符串替换（Sass 没有内建的 replace）
+@function str-replace($string, $search, $replace: '') {
+  $index: string.index($string, $search);
+  @if $index {
+    $head: string.slice($string, 1, $index - 1);
+    $tail: string.slice($string, $index + string.length($search));
+    @return $head + $replace + str-replace($tail, $search, $replace);
+  }
+  @return $string;
+}
+
+// SVG → url("data:image/svg+xml,…")，只编码 data URI 中必须转义的字符
+@function svg-url($svg) {
+  $encoded: '#{$svg}';
+  $encoded: str-replace($encoded, '%', '%25');
+  $encoded: str-replace($encoded, '"', "'");
+  $encoded: str-replace($encoded, '<', '%3C');
+  $encoded: str-replace($encoded, '>', '%3E');
+  $encoded: str-replace($encoded, '#', '%23');
+  @return url("data:image/svg+xml,#{$encoded}");
+}

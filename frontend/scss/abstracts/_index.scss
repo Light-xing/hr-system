@@ -1,0 +1,7 @@
+// 抽象层汇总：只转发变量、map、函数、mixin，本身不输出任何 CSS。
+// 其他模块统一写 @use '../abstracts' as a;（不用已废弃的 @import）
+@forward 'tokens';
+@forward 'maps';
+@forward 'functions';
+@forward 'icons';
+@forward 'mixins';

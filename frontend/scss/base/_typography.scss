@@ -1,0 +1,76 @@
+// 全局排版：正文 14px（数据密集的业务系统），中文行高 1.6
+@use '../abstracts' as a;
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  @include a.type(body);
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+  background: var(--color-bg-page);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-size: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--color-accent-text);
+  text-decoration-line: none;
+  text-underline-position: from-font;
+  text-decoration-thickness: from-font;
+}
+
+code,
+kbd {
+  font-family: var(--font-mono);
+}
+
+time,
+output {
+  @include a.num;
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+summary {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--color-accent-subtle-hover);
+  color: var(--color-text-primary);
+}
+
+:focus-visible {
+  @include a.focus-ring;
+}
+
+// 只给读屏软件看的文字（如“已复制”播报）
+.visually-hidden {
+  @include a.visually-hidden;
+}
+
+// 多行用户文本：保留换行，限制行长
+.prose {
+  max-inline-size: 65ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}

@@ -1,0 +1,49 @@
+<%-- 只读档案（HR 用户档案、管理者员工档案、离职库三处复用）。需要请求属性 view（ProfileView）。
+     不包含任何薪资字段；页面上没有任何编辑入口。 --%>
+<c:set var="pe" value="${view.employee}"/>
+<div class="profile-ro" data-emp-no="${pe.empNo}">
+  <section class="card">
+    <header class="card__header"><h2 class="card__title">组织信息</h2></header>
+    <dl class="kv">
+      <div class="kv__row"><dt>工号</dt><dd>${pe.empNo}</dd></div>
+      <div class="kv__row"><dt>部门</dt><dd><c:out value="${view.deptName}"/></dd></div>
+      <div class="kv__row"><dt>岗位</dt><dd><c:out value="${pe.position}"/></dd></div>
+      <div class="kv__row"><dt>职级</dt><dd><span class="badge badge--level"><c:out value="${pe.levelCode}"/></span> <c:out value="${view.level.title}"/></dd></div>
+      <div class="kv__row"><dt>入职日期</dt><dd>${pe.hireDate}</dd></div>
+      <div class="kv__row"><dt>在职状态</dt><dd><span class="badge badge--status" data-status="${pe.status}">${pe.status.label}</span></dd></div>
+    </dl>
+  </section>
+  <section class="card">
+    <header class="card__header"><h2 class="card__title">一般信息</h2><c:if test="${pe.infoLocked}"><span class="lock-mark" aria-label="已锁定"></span></c:if></header>
+    <dl class="kv">
+      <div class="kv__row"><dt>姓名</dt><dd><c:out value="${pe.name}"/></dd></div>
+      <div class="kv__row"><dt>性别</dt><dd>${pe.gender.label}</dd></div>
+      <div class="kv__row"><dt>出生日期</dt><dd>${pe.birthDate}</dd></div>
+      <div class="kv__row"><dt>籍贯</dt><dd><c:out value="${pe.nativePlace}"/></dd></div>
+      <div class="kv__row"><dt>最高学历</dt><dd>${pe.education.label}</dd></div>
+      <div class="kv__row"><dt>毕业院校</dt><dd><c:out value="${pe.school}"/></dd></div>
+      <div class="kv__row"><dt>专业</dt><dd><c:out value="${pe.major}"/></dd></div>
+    </dl>
+  </section>
+  <section class="card">
+    <header class="card__header"><h2 class="card__title">联系方式</h2></header>
+    <dl class="kv">
+      <div class="kv__row"><dt>手机</dt><dd><c:out value="${pe.phone}"/></dd></div>
+      <div class="kv__row"><dt>邮箱</dt><dd><c:out value="${pe.email}"/></dd></div>
+      <div class="kv__row"><dt>住址</dt><dd><c:out value="${pe.address}"/></dd></div>
+      <div class="kv__row"><dt>紧急联系人</dt><dd><c:out value="${pe.emergencyContact}"/></dd></div>
+      <div class="kv__row"><dt>紧急联系电话</dt><dd><c:out value="${pe.emergencyPhone}"/></dd></div>
+    </dl>
+  </section>
+  <c:if test="${not empty pe.selfIntro}">
+  <section class="card">
+    <header class="card__header"><h2 class="card__title">自我介绍</h2></header>
+    <div class="card__body prose"><c:out value="${pe.selfIntro}"/></div>
+  </section>
+  </c:if>
+  <section class="card">
+    <header class="card__header"><h2 class="card__title">曾经就职经历</h2></header>
+    <c:set var="historyRows" value="${view.history}"/>
+    <%@ include file="/WEB-INF/jsp/shared/history-table.jspf" %>
+  </section>
+</div>

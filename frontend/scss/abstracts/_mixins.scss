@@ -1,0 +1,103 @@
+// ============================================================
+// 混入：响应式、焦点环、卡片表面、数字字体、图标、动效门控
+// ============================================================
+@use 'sass:map';
+@use 'tokens' as t;
+@use 'functions' as f;
+@use 'icons' as i;
+
+// 视口宽度低于断点时（断点来自内容，见 _tokens.scss）
+@mixin below($bp) {
+  @media (max-width: (f.bp($bp) - 0.02px)) {
+    @content;
+  }
+}
+
+// 容器（.content）宽度低于给定值时；组件随所在区域变化，而不是随视口
+@mixin narrow($width) {
+  @container content (max-width: #{$width}) {
+    @content;
+  }
+}
+
+// 字号角色：size + 行高一起设
+@mixin type($role) {
+  font-size: f.type-size($role);
+  line-height: f.leading($role);
+}
+
+// 数字：DIN 风格 + 等宽数字，金额、日期、工号对齐不跳动
+@mixin num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+// 单独展示的大数字（统计卡、年度总包、错误码）：DIN 风格 + 比例数字（等宽数字在大字号下显得松散）
+@mixin num-display {
+  font-family: var(--font-num);
+  font-variant-numeric: proportional-nums;
+}
+
+// 键盘焦点环（主色，白底 5.67:1）
+@mixin focus-ring($offset: 2px) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: $offset;
+}
+
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+// 卡片表面：白底 + 细边框，不用阴影
+@mixin card-surface {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: f.radius(lg);
+}
+
+// 单色图标：SVG 作遮罩，颜色跟随 currentColor
+@mixin icon($name, $size: 1em) {
+  display: inline-block;
+  flex: none;
+  inline-size: $size;
+  block-size: $size;
+  background-color: currentColor;
+  mask: f.svg-url(i.icon-svg($name)) center / contain no-repeat;
+}
+
+// 只给支持悬停的指针设备加悬停样式（触屏上 :hover 会“粘住”）
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+// 位移、缩放、模糊类动效只在用户未要求“减少动态效果”时启用
+@mixin motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+// 按下时缩放到 0.96（禁用状态不缩放）
+@mixin press {
+  @include motion-safe {
+    transition-property: scale, background-color, border-color, color, box-shadow;
+    transition-duration: t.$dur-fast;
+    transition-timing-function: ease-out;
+
+    &:not(:disabled):active {
+      scale: 0.96;
+    }
+  }
+}

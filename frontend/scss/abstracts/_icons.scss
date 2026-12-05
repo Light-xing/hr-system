@@ -1,0 +1,59 @@
+// ============================================================
+// 图标与空状态插图（单色 SVG，作 mask-image 使用，颜色取 currentColor）
+// 界面图标画在 16px 网格上、线宽 1.5，与 14px 常规字重相配；
+// 空状态插图画在 48px 网格上，同样线宽 1.5；错误页插图画在 96px 网格上、线宽 1.75。
+// ============================================================
+@use 'sass:map';
+@use 'functions' as f;
+
+$_ui: "xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'";
+$_art: "xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'";
+$_hero: "xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'";
+
+$icons: (
+  'check':          "<svg #{$_ui}><path d='M3.5 8.5l3 3 6-7'/></svg>",
+  'x':              "<svg #{$_ui}><path d='M4.5 4.5l7 7M11.5 4.5l-7 7'/></svg>",
+  'chevron-down':   "<svg #{$_ui}><path d='M4 6l4 4 4-4'/></svg>",
+  'chevron-right':  "<svg #{$_ui}><path d='M6 4l4 4-4 4'/></svg>",
+  'check-circle':   "<svg #{$_ui}><circle cx='8' cy='8' r='6.25'/><path d='M5.25 8.25l2 2 3.5-4'/></svg>",
+  'alert-circle':   "<svg #{$_ui}><circle cx='8' cy='8' r='6.25'/><path d='M8 4.75v3.75'/><path d='M8 11.1v.15' stroke-width='2'/></svg>",
+  'alert-triangle': "<svg #{$_ui}><path d='M7.13 2.98a1 1 0 011.74 0l5.4 9.53a1 1 0 01-.87 1.49H2.6a1 1 0 01-.87-1.49z'/><path d='M8 6.25v3'/><path d='M8 11.35v.15' stroke-width='2'/></svg>",
+  'info':           "<svg #{$_ui}><circle cx='8' cy='8' r='6.25'/><path d='M8 7.5v3.75'/><path d='M8 4.85V5' stroke-width='2'/></svg>",
+  'lock':           "<svg #{$_ui}><rect x='3.25' y='7' width='9.5' height='6.75' rx='1.5'/><path d='M5.5 7V5.25a2.5 2.5 0 015 0V7'/></svg>",
+  'search':         "<svg #{$_ui}><circle cx='7' cy='7' r='4.25'/><path d='M10.25 10.25l3.25 3.25'/></svg>",
+  'download':       "<svg #{$_ui}><path d='M8 2.75v7.5M4.75 7.25L8 10.5l3.25-3.25M3 13.25h10'/></svg>",
+  'copy':           "<svg #{$_ui}><rect x='5.25' y='5.25' width='8' height='8' rx='1.5'/><path d='M10.75 5.25v-1.5a1 1 0 00-1-1h-6a1 1 0 00-1 1v6a1 1 0 001 1h1.5'/></svg>",
+  'calendar':       "<svg #{$_ui}><rect x='2.75' y='3.5' width='10.5' height='10' rx='1.5'/><path d='M2.75 6.75h10.5M5.5 2v3M10.5 2v3'/></svg>",
+
+  // —— 空状态插图（48 网格）
+  'folder':   "<svg #{$_art}><path d='M6 14a3 3 0 013-3h9l4 4h17a3 3 0 013 3v18a3 3 0 01-3 3H9a3 3 0 01-3-3z'/><path d='M6 21h36'/></svg>",
+  'briefcase':"<svg #{$_art}><rect x='6' y='15' width='36' height='24' rx='3'/><path d='M17 15v-3a3 3 0 013-3h8a3 3 0 013 3v3M6 25h36M21 25v3h6v-3'/></svg>",
+  'flag':     "<svg #{$_art}><path d='M12 41V8'/><path d='M12 10h22l-4.5 7 4.5 7H12'/></svg>",
+  'route':    "<svg #{$_art}><circle cx='12' cy='12' r='3.5'/><circle cx='36' cy='36' r='3.5'/><path d='M15.5 12H30a6 6 0 010 12H18a6 6 0 000 12h14.5'/></svg>",
+  'candles':  "<svg #{$_art}><path d='M14 8v32M24 13v26M34 7v32'/><rect x='10.5' y='15' width='7' height='13' rx='1.5'/><rect x='20.5' y='21' width='7' height='11' rx='1.5'/><rect x='30.5' y='12' width='7' height='15' rx='1.5'/></svg>",
+  'people':   "<svg #{$_art}><circle cx='19' cy='17' r='6'/><path d='M8 38c0-6.6 4.9-11 11-11s11 4.4 11 11'/><circle cx='33' cy='19' r='4.5'/><path d='M32.5 27.5c4.6 0 7.5 3.4 7.5 8.5'/></svg>",
+  'coins':    "<svg #{$_art}><ellipse cx='19' cy='13' rx='11' ry='4'/><path d='M8 13v6c0 2.2 4.9 4 11 4s11-1.8 11-4v-6M8 19v6c0 2.2 4.9 4 11 4M8 25v6c0 2.2 4.9 4 11 4'/><circle cx='31.5' cy='31.5' r='8.5'/><circle cx='31.5' cy='31.5' r='4'/></svg>",
+  'chart':    "<svg #{$_art}><path d='M8 8v30a2 2 0 002 2h30'/><path d='M14 31l7-9 6 5 10-13'/><circle cx='37' cy='14' r='1.75'/></svg>",
+  'scale':    "<svg #{$_art}><circle cx='24' cy='8' r='2'/><path d='M24 10v30M16 40h16M11 15h26'/><path d='M11 15l-5.5 12a5.5 5.5 0 0011 0zM37 15l-5.5 12a5.5 5.5 0 0011 0z'/></svg>",
+  'gift':     "<svg #{$_art}><rect x='8' y='18' width='32' height='8' rx='2'/><path d='M11 26v12a2 2 0 002 2h22a2 2 0 002-2V26M24 18v22'/><path d='M24 18c-2.5-6-9.5-8-9.5-3.5S21 18 24 18zM24 18c2.5-6 9.5-8 9.5-3.5S27 18 24 18z'/></svg>",
+  'archive':  "<svg #{$_art}><rect x='7' y='9' width='34' height='9' rx='2'/><path d='M10 18v18a3 3 0 003 3h22a3 3 0 003-3V18M20 25h8'/></svg>",
+
+  // —— 错误页插图（96 网格，线宽 1.75；按 96px 显示时与空状态插图的实际线宽一致）
+  // 主角是线描流星：404 擦过虚线空槽，403 撞上屏障，500 坠地砸出坑
+  'err-404': "<svg #{$_hero}><circle cx='57' cy='32' r='16' stroke-dasharray='3 5'/><circle cx='17' cy='72' r='8.5'/><path d='M24.4 67.8L51.6 52M23.5 61.2L38.9 52.3M30.4 71.4L37.4 67.3M40.4 65.6L49.9 60.1'/><path d='M15 27v6M12 30h6'/><path d='M75 69.5v5M72.5 72h5'/></svg>",
+  'err-403': "<svg #{$_hero}><path d='M10.4 32.4A46 46 0 0 1 49.6 71.6M9.4 39.4A39 39 0 0 1 42.6 72.6'/><circle cx='52.5' cy='50' r='8.5'/><path d='M59.9 45.8L87.1 30M59 39.2L74.4 30.3M65.9 49.4L72.9 45.3M75.9 43.6L85.4 38.1'/><path d='M50.4 64.5L54.9 65.3M38.9 44.5L40.4 40.2'/><path d='M26 13v6M23 16h6'/><path d='M82 63.5v5M79.5 66h5'/></svg>",
+  'err-500': "<svg #{$_hero}><path d='M8 64H26A16 11 0 0 0 58 64H88'/><circle cx='42' cy='60' r='8.5'/><path d='M49.4 55.8L76.6 40M48.5 49.2L63.9 40.3M55.4 59.4L62.4 55.3M65.4 53.6L74.9 48.1'/><path d='M22 58l-4.5-4.5M29 53l-1.5-5.5'/><path d='M20 23v6M17 26h6'/><path d='M84 17.5v5M81.5 20h5'/></svg>",
+);
+
+@function icon-svg($name) {
+  @if not map.has-key($icons, $name) {
+    @error '未知图标：#{$name}';
+  }
+  @return map.get($icons, $name);
+}
+
+// 作 background-image 用的彩色图标（下拉箭头、搜索框等无法用 currentColor 的位置）
+@function icon-url($name, $color) {
+  $svg: f.str-replace(icon-svg($name), "stroke='black'", "stroke='#{$color}'");
+  @return f.svg-url($svg);
+}

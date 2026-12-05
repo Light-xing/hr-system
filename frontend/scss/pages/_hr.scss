@@ -1,0 +1,183 @@
+// ============================================================
+// 人事工作台：用户管理、业绩确认、薪酬构成、离职办理
+// ============================================================
+@use '../abstracts' as a;
+@use '../components/kv';
+
+// —— 用户管理：只显示一次的临时口令卡，用警示色圈出
+.users__issued {
+  background: var(--color-warning-subtle);
+  border-color: var(--color-warning-border);
+}
+
+// 吸底操作条（业绩确认、绩效校准）：键盘聚焦或锚点滚动时，目标不被操作条遮住
+html:has(.review__bar),
+html:has(.cal__batch) {
+  scroll-padding-block-end: 112px;
+}
+
+// —— 业绩确认：审核条吸在视口底部，勾选多少条一目了然
+.review__form {
+  display: flex;
+  flex-direction: column;
+  gap: a.space(4);
+}
+
+.review__bar {
+  @include a.card-surface;
+  position: sticky;
+  inset-block-end: a.space(4);
+  z-index: a.z(dock);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: a.space(3);
+  padding: a.space(3) a.space(4);
+  box-shadow: var(--shadow-dock);
+
+  [data-check-count] {
+    @include a.num;
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 32px;
+    block-size: a.$control-height;
+    padding: 0 a.space(2);
+    font-weight: 600;
+    color: var(--color-accent-text-strong);
+    background: var(--color-accent-subtle);
+    border-radius: a.radius(md);
+
+    &[data-count='0'] {
+      color: var(--color-text-secondary);
+      background: var(--color-bg-subtle);
+    }
+  }
+}
+
+.review__comment {
+  flex: 1 1 320px;
+
+  .textarea {
+    min-block-size: a.$control-height;
+    max-block-size: 140px;
+    field-sizing: content;
+  }
+}
+
+// —— 薪酬构成：行内编辑
+[data-table='pay-items'] {
+  .input {
+    min-block-size: 32px;
+  }
+
+  .input[type='number'] {
+    inline-size: 112px;
+    text-align: end;
+  }
+}
+
+.pay-items__form {
+  display: inline-flex;
+  align-items: center;
+  gap: a.space(2);
+}
+
+.pay-items__reason {
+  inline-size: 180px;
+}
+
+// 一屏几十行，不能每行一个实色主按钮：调整原因（必填）还空着时按钮是中性的，
+// 填了原因、这一行可以保存时才变成主按钮
+.pay-items__form:has(.pay-items__reason:invalid) .btn--primary {
+  color: var(--color-text-primary);
+  background: transparent;
+  border-color: var(--color-border);
+
+  @include a.hover {
+    background: var(--color-bg-subtle);
+    border-color: var(--color-border);
+  }
+}
+
+// —— 用户管理：“新建用户”与筛选条同一行（筛选在左，按钮在右）
+body[data-page='users'] .content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-auto-flow: row dense;
+  align-items: end;
+
+  > * {
+    grid-column: 1 / -1;
+  }
+
+  > .page-head {
+    grid-column: 2;
+  }
+
+  > .filters {
+    grid-column: 1;
+  }
+}
+
+// —— 离职办理（F5）：步骤条 + 一张表单卡片，补偿预览是一张账单
+body[data-page='offboard'] .content > :is(.steps, .form, .alert) {
+  inline-size: 100%;
+  max-inline-size: 760px;
+}
+
+body[data-page='offboard'] .content > .form {
+  @include a.card-surface;
+  padding: a.space(5);
+}
+
+.offboard__preview {
+  border-color: var(--color-accent-border);
+  transition: opacity a.$dur-slow ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @include a.motion-safe {
+    transition-property: opacity, translate;
+
+    @starting-style {
+      translate: 0 8px;
+    }
+  }
+
+  .kv {
+    @include kv.ledger;
+  }
+}
+
+.offboard__steps,
+.resigned__steps {
+  display: flex;
+  flex-direction: column;
+  gap: a.space(1);
+  padding-inline-start: 1.5em;
+  font-size: a.type-size(small);
+  color: var(--color-text-secondary);
+  list-style: decimal;
+
+  &:empty {
+    display: none;
+  }
+
+  li::marker {
+    @include a.num;
+    color: var(--color-text-tertiary);
+  }
+}
+
+// —— 办理完成
+.offboard-done__summary {
+  max-inline-size: 720px;
+}
+
+.offboard-done__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: a.space(3);
+}

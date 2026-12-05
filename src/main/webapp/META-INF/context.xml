@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- JNDI 数据源，使用 Tomcat 自带的 tomcat-jdbc 连接池；驱动 jar 在 Tomcat/lib -->
+<Context>
+  <Resource name="jdbc/hr" auth="Container" type="javax.sql.DataSource"
+            factory="org.apache.tomcat.jdbc.pool.DataSourceFactory"
+            driverClassName="com.mysql.cj.jdbc.Driver"
+            url="jdbc:mysql://127.0.0.1:3306/hr_system?characterEncoding=UTF-8&amp;serverTimezone=Asia/Shanghai&amp;sslMode=DISABLED&amp;allowPublicKeyRetrieval=true"
+            username="hr_app" password="HrApp_2026"
+            initialSize="2" maxActive="20" maxIdle="5" minIdle="1"
+            testOnBorrow="true" validationQuery="SELECT 1" validationInterval="30000"
+            defaultAutoCommit="true"/>
+  <!-- 关闭 session 持久化：重启后不恢复旧会话，避免与离职判定、CSRF token 产生歧义 -->
+  <Manager pathname=""/>
+</Context>

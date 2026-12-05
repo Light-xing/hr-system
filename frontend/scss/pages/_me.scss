@@ -1,0 +1,77 @@
+// ============================================================
+// “我的”模块：首页、个人信息、成长时间轴，以及三处复用的只读档案 .profile-ro
+// ============================================================
+@use '../abstracts' as a;
+
+// —— 个人信息
+body[data-page='profile'] .content > .card {
+  max-inline-size: 960px;
+}
+
+// 首次提交后锁定的 7 项：虚线框整体圈出，右上角一把锁
+fieldset[data-lock-group] {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: a.space(4);
+  padding: a.space(5) a.space(4) a.space(4);
+  background: var(--color-warning-subtle);
+  border: 1.5px dashed var(--color-warning-border);
+  border-radius: a.radius(lg);
+
+  &::before {
+    @include a.icon(lock, 16px);
+    content: '';
+    position: absolute;
+    inset-block-start: a.space(3);
+    inset-inline-end: a.space(3);
+    color: var(--color-warning-text);
+  }
+}
+
+// 简历导出：次要操作，不用实色主按钮（同一屏只留一个主按钮）
+form[action$='/me/resume.pdf'] .btn--primary {
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+  border-color: var(--color-border);
+
+  &::before {
+    @include a.icon(download, 16px);
+    content: '';
+  }
+
+  @include a.hover {
+    background: var(--color-bg-subtle);
+    border-color: var(--color-border);
+  }
+}
+
+// —— 曾经就职、我的业绩、修改密码：表单卡片与表格同宽对齐
+body[data-page='history'] .content > .card,
+body[data-page='achievements'] .content > .card {
+  max-inline-size: 720px;
+}
+
+// —— 成长时间轴：页头卡片里的勋章不再套边框
+body[data-page='timeline'] .card .medal {
+  background: var(--color-bg-page);
+  border-color: transparent;
+}
+
+// —— 只读档案（HR 用户档案、管理者员工档案、离职详情）：两列卡片，就职经历通栏
+.profile-ro {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: a.space(4);
+  align-items: start;
+
+  > .card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@include a.narrow(800px) {
+  .profile-ro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

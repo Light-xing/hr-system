@@ -1,0 +1,50 @@
+// 卡片栅格：列数随内容区宽度（容器查询）收拢
+@use '../abstracts' as a;
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: a.space(4);
+}
+
+.grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@include a.narrow(960px) {
+  .grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@include a.narrow(720px) {
+  .grid--2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@include a.narrow(560px) {
+  .grid--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // 勋章（竖排印章）很窄，手机上仍三枚并排
+  .grid--3:has(> .medal) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: a.space(2);
+  }
+}
+
+@include a.narrow(340px) {
+  .grid--4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

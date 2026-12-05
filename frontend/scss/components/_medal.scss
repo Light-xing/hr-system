@@ -1,0 +1,96 @@
+// ============================================================
+// 司龄勋章（F4）——整个系统唯一的“印章”时刻
+// 勋章名（一年香 / 三年醇 / 五年陈）竖排成一方白文印：
+//   点亮：印泥色填满、白字、内框一道细线，稍稍倾斜，像刚盖上去；
+//   未点亮：只有虚线印框，等着盖章。
+// 印章是物理形状，这里有意使用物理尺寸（width / height），竖排时逻辑属性会换轴。
+// ============================================================
+@use '../abstracts' as a;
+
+// 陈列式：印章居中，日期在下
+.medal {
+  @include a.card-surface;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: a.space(3);
+  min-inline-size: 0;
+  padding: 20px a.space(4) a.space(4);
+  text-align: center;
+  --seal: var(--color-text-tertiary);
+
+  @each $key, $value in a.$medal-colors {
+    &[data-key='#{$key}'] {
+      --seal: var(--medal-#{$key});
+    }
+  }
+}
+
+.medal__name {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 80px;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: var(--color-text-secondary);
+  border: 1.5px dashed var(--color-border-strong);
+  // 四角半径略有差异，像手刻的印面
+  border-radius: 5px 7px 6px 4px;
+}
+
+.medal__meta {
+  @include a.type(small);
+  min-inline-size: 0;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+@include a.narrow(560px) {
+  .medal {
+    padding: a.space(4) a.space(2) a.space(3);
+  }
+
+  .medal__meta {
+    font-size: a.type-size(caption);
+  }
+}
+
+.medal.is-lit {
+  .medal__name {
+    color: #fff;
+    background: var(--seal);
+    border: 0;
+    box-shadow:
+      inset 0 0 0 3px var(--seal),
+      inset 0 0 0 4px rgb(255 255 255 / 0.6);
+    rotate: -4deg;
+    animation: fade-in a.$dur-slow ease-out both;
+
+    @include a.motion-safe {
+      animation: stamp-in 480ms a.$ease-out both;
+    }
+  }
+
+  .medal__meta {
+    @include a.num;
+    color: var(--color-text-primary);
+  }
+
+  // 三枚依次落印，间隔 100ms
+  &:nth-child(2) .medal__name {
+    rotate: 3deg;
+    animation-delay: 100ms;
+  }
+
+  &:nth-child(3) .medal__name {
+    rotate: -2deg;
+    animation-delay: 200ms;
+  }
+}

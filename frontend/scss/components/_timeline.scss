@@ -1,0 +1,171 @@
+// ============================================================
+// 成长时间轴（F4）：左列日期、中列节点（::before 竖线 + 彩色圆点）、右列事件卡片。
+// 节点颜色由 $event-colors 经 @each 生成；类型同时以文字给出，不只靠颜色。
+// 进入视口时由 timeline.js 加 .is-visible 渐显；脚本先给列表加 .is-enhanced，
+// 没有脚本时节点始终可见。
+// ============================================================
+@use '../abstracts' as a;
+
+.timeline {
+  --date-col: 112px;
+  --dot-col: 36px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: a.space(3);
+  padding-block: a.space(2);
+
+  // 贯穿的竖线
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--date-col) + var(--dot-col) / 2 - 1px);
+    inline-size: 2px;
+    background: var(--color-border-separator);
+    border-radius: 1px;
+  }
+}
+
+.timeline__item {
+  --event: var(--color-text-tertiary);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--date-col) var(--dot-col) minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-items: start;
+
+  @each $kind, $value in a.$event-colors {
+    &[data-kind='#{$kind}'] {
+      --event: var(--event-#{$kind});
+    }
+  }
+
+  // 节点
+  &::before {
+    content: '';
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    z-index: 1;
+    inline-size: 12px;
+    block-size: 12px;
+    margin-block-start: 14px;
+    background: var(--event);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px var(--color-bg-page);
+  }
+
+  // 周年节点是一枚小印，与勋章呼应
+  &[data-kind='ANNIV']::before {
+    border-radius: 2px;
+    rotate: -8deg;
+  }
+
+  // 事件卡片的底：铺在第三列的三行之下
+  &::after {
+    content: '';
+    grid-column: 3;
+    grid-row: 1 / 4;
+    align-self: stretch;
+    z-index: -1;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-inline-start: 3px solid var(--event);
+    border-radius: a.radius(md);
+  }
+}
+
+.timeline__date {
+  grid-column: 1;
+  grid-row: 1;
+  @include a.num;
+  padding-block-start: 10px;
+  padding-inline-end: a.space(3);
+  font-size: a.type-size(small);
+  color: var(--color-text-secondary);
+  text-align: end;
+}
+
+.timeline__kind {
+  grid-column: 3;
+  grid-row: 1;
+  @include a.type(caption);
+  padding: 10px a.space(4) 0;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.timeline__title {
+  grid-column: 3;
+  grid-row: 2;
+  padding: 2px a.space(4) 10px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.timeline__detail {
+  grid-column: 3;
+  grid-row: 3;
+  @include a.type(small);
+  margin-block-start: -6px;
+  padding: 0 a.space(4) 10px;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+// —— 渐显：只在脚本接管后隐藏；减少动态效果时只有透明度变化
+.timeline.is-enhanced .timeline__item {
+  opacity: 0;
+  transition: opacity a.$dur-slow ease-out;
+
+  @include a.motion-safe {
+    translate: 0 12px;
+    filter: blur(4px);
+    transition-property: opacity, translate, filter;
+  }
+
+  &.is-visible {
+    opacity: 1;
+    translate: 0 0;
+    filter: none;
+  }
+}
+
+// —— 窄容器：日期移到卡片里，节点列收窄
+@include a.narrow(560px) {
+  .timeline {
+    --date-col: 0px;
+    --dot-col: 28px;
+  }
+
+  .timeline__item {
+    grid-template-rows: auto auto auto auto;
+
+    &::after {
+      grid-row: 1 / 5;
+    }
+  }
+
+  .timeline__date {
+    grid-column: 3;
+    grid-row: 1;
+    padding: 10px a.space(4) 0;
+    text-align: start;
+    font-size: a.type-size(caption);
+  }
+
+  .timeline__kind {
+    grid-row: 2;
+    padding-block-start: 2px;
+  }
+
+  .timeline__title {
+    grid-row: 3;
+  }
+
+  .timeline__detail {
+    grid-row: 4;
+  }
+}

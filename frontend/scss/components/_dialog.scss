@@ -1,0 +1,67 @@
+// 确认对话框（confirm.js 生成的原生 <dialog>）：浮层，唯一使用投影的地方之一
+@use '../abstracts' as a;
+
+.dialog {
+  inline-size: min(100% - 32px, 440px);
+  max-block-size: min(100dvh - 32px, 640px);
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+  border: 1px solid transparent;
+  border-radius: a.radius(lg);
+  box-shadow: var(--shadow-overlay);
+  opacity: 1;
+  transition:
+    opacity a.$dur-fast ease-out,
+    overlay a.$dur-fast allow-discrete,
+    display a.$dur-fast allow-discrete;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @include a.motion-safe {
+    transition-property: opacity, scale, overlay, display;
+
+    @starting-style {
+      scale: 0.96;
+    }
+  }
+
+  &::backdrop {
+    background: var(--color-overlay);
+    transition: opacity a.$dur-fast ease-out;
+  }
+}
+
+.dialog__body {
+  display: flex;
+  gap: a.space(3);
+  padding: a.space(5) a.space(5) a.space(4);
+
+  &::before {
+    @include a.icon(alert-triangle, 20px);
+    content: '';
+    margin-block-start: 1px;
+    color: var(--color-warning-solid);
+  }
+}
+
+.dialog--danger .dialog__body::before {
+  color: var(--color-danger-solid);
+}
+
+.dialog__msg {
+  @include a.type(body);
+  font-size: 0.9375rem;
+  text-wrap: pretty;
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: a.space(3);
+  padding: 0 a.space(5) 20px;
+}

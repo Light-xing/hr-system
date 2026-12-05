@@ -1,0 +1,40 @@
+// 登录页（不使用 layout）：印章标识盖下的一瞬是这一页唯一的动效
+@use '../abstracts' as a;
+
+.auth {
+  display: grid;
+  place-items: center;
+  min-block-size: 100dvh;
+  padding: a.space(5) a.space(4);
+  background: var(--color-bg-page);
+}
+
+.auth__panel {
+  display: flex;
+  flex-direction: column;
+  gap: a.space(4);
+  inline-size: min(100%, 380px);
+}
+
+// 定高、宽度随标识比例；纵向 flex 里不靠左会被拉伸到整个面板宽
+.auth__logo {
+  align-self: flex-start;
+  inline-size: auto;
+  block-size: 56px;
+  margin-block-end: a.space(2);
+  animation: fade-in a.$dur-slow ease-out both;
+
+  @include a.motion-safe {
+    animation: stamp-in 480ms a.$ease-out both;
+  }
+}
+
+.auth__title {
+  @include a.type(title);
+  font-weight: 600;
+}
+
+.auth__form {
+  @include a.card-surface;
+  padding: a.space(5);
+}

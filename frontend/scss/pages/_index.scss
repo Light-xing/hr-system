@@ -1,0 +1,7 @@
+// 页面私有样式：类名前缀 = 页面（如 .desk__*、.cal__*），页面级布局用 body[data-page] 限定
+@forward 'me';
+@forward 'package';
+@forward 'hr';
+@forward 'salary-desk';
+@forward 'calibrate';
+@forward 'mgr';

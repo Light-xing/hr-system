@@ -1,0 +1,78 @@
+// 只读字段：像填好的档案表，标签在上、值在下，按可用宽度自动排成多列
+@use '../abstracts' as a;
+
+.kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: a.space(4) a.space(5);
+
+  dt {
+    @include a.type(small);
+    color: var(--color-text-secondary);
+  }
+
+  dd {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+
+    // 空值保持行高，避免标签“悬空”
+    &:empty::before {
+      content: '\200b';
+    }
+  }
+}
+
+.kv__row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+
+  // 多行文本（离职原因等）独占一整行
+  &:has(.prose) {
+    grid-column: 1 / -1;
+  }
+}
+
+// 账目式：标签在左、金额在右，最后一行是合计（补偿预览、补偿明细）
+@mixin ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+
+  .kv__row {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: a.space(4);
+    padding-block: 10px;
+    border-block-end: 1px dashed var(--color-border-separator);
+  }
+
+  dt {
+    @include a.type(body);
+  }
+
+  dd {
+    @include a.num;
+    text-align: end;
+  }
+
+  .kv__row:last-child {
+    padding-block-start: a.space(3);
+    border-block-end: 0;
+    border-block-start: 1px solid var(--color-border);
+
+    dt,
+    dd {
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+
+    dd {
+      @include a.type(heading);
+      font-size: 1.125rem;
+    }
+  }
+}

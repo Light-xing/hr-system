@@ -1,0 +1,90 @@
+// 离职向导的步骤条（F5）：内容本身是先后顺序，所以用序号；完成的步骤换成对勾
+@use '../abstracts' as a;
+
+$done-check: a.icon-url(check, #273fa8);
+
+.steps {
+  display: flex;
+  gap: a.space(2);
+  counter-reset: step;
+}
+
+.steps__item {
+  counter-increment: step;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  font-size: a.type-size(small);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+
+  // 序号圆
+  &::before {
+    content: counter(step);
+    @include a.num;
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    background: var(--color-bg-surface);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: 50%;
+    transition: background-color a.$dur-base ease-out, border-color a.$dur-base ease-out, color a.$dur-base ease-out;
+  }
+
+  // 连接线
+  &:not(:last-child)::after {
+    content: '';
+    flex: 1 1 auto;
+    min-inline-size: a.space(3);
+    block-size: 2px;
+    background: var(--color-border-separator);
+    border-radius: 1px;
+    transition: background-color a.$dur-base ease-out;
+  }
+
+  &.is-current {
+    color: var(--color-text-primary);
+
+    &::before {
+      color: var(--color-text-on-accent);
+      background: var(--color-accent-solid);
+      border-color: var(--color-accent-solid);
+    }
+  }
+
+  &.is-done {
+    color: var(--color-text-primary);
+
+    &::before {
+      content: '';
+      background: var(--color-accent-subtle) $done-check center / 16px no-repeat;
+      border-color: var(--color-accent-border);
+    }
+
+    &::after {
+      background: var(--color-accent-solid);
+    }
+  }
+}
+
+@include a.narrow(640px) {
+  .steps {
+    flex-wrap: wrap;
+    row-gap: a.space(3);
+  }
+
+  .steps__item {
+    flex: 1 1 40%;
+
+    &:not(:last-child)::after {
+      display: none;
+    }
+  }
+}

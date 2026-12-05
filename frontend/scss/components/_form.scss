@@ -1,0 +1,254 @@
+// 表单：标签在上、控件在下；输入框边界 ≥ 3:1（白底 3.36:1）；
+// 校验失败同时用颜色 + 图标表示（不只靠颜色）；窄屏输入框 16px 防止 iOS 放大
+@use '../abstracts' as a;
+
+$chevron: a.icon-url(chevron-down, #52606d);
+$search: a.icon-url(search, #838d9a);
+$invalid: a.icon-url(alert-circle, #b32322);
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: a.space(4);
+  min-inline-size: 0;
+}
+
+.form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: a.space(4);
+  align-items: start;
+}
+
+.form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.form__label {
+  @include a.type(small);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: a.space(3);
+
+  > label {
+    display: inline-flex;
+    align-items: center;
+    gap: a.space(2);
+    margin-inline-end: auto;
+    cursor: pointer;
+  }
+}
+
+.form__hint {
+  @include a.type(small);
+  color: var(--color-danger-text);
+}
+
+// —— 文本控件
+.input,
+.select,
+.textarea {
+  inline-size: 100%;
+  min-block-size: a.$control-height;
+  padding: 0 a.space(3);
+  font-size: a.type-size(body);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: a.radius(md);
+  transition: border-color a.$dur-fast ease-out, background-color a.$dur-fast ease-out;
+
+  &:focus-visible {
+    @include a.focus-ring(-1px);
+    border-color: var(--color-focus);
+  }
+
+  &:disabled,
+  &[readonly] {
+    color: var(--color-text-secondary);
+    background-color: var(--color-bg-subtle);
+  }
+
+  &::placeholder {
+    color: var(--color-text-tertiary);
+    opacity: 1;
+  }
+}
+
+.textarea {
+  display: block;
+  min-block-size: 88px;
+  padding-block: a.space(2);
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.select {
+  appearance: none;
+  padding-inline-end: 36px;
+  background-image: $chevron;
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  cursor: pointer;
+}
+
+.input[type='number'],
+.input[type='date'] {
+  @include a.num;
+}
+
+.input[type='date']::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.input[type='search'] {
+  padding-inline-start: 34px;
+  background-image: $search;
+  background-repeat: no-repeat;
+  background-position: left 11px center;
+  background-size: 16px;
+}
+
+// 校验失败：服务端回显（.is-invalid）与用户交互后的原生校验（:user-invalid）同一外观
+.input.is-invalid,
+.textarea.is-invalid,
+.input:user-invalid,
+.textarea:user-invalid {
+  padding-inline-end: 36px;
+  border-color: var(--color-danger-solid);
+  background-image: $invalid;
+  background-repeat: no-repeat;
+  background-position: right 11px top 9px;
+  background-size: 16px;
+
+  &:focus-visible {
+    outline-color: var(--color-danger-solid);
+  }
+}
+
+.select.is-invalid,
+.select:user-invalid {
+  border-color: var(--color-danger-solid);
+}
+
+// 未保存的改动（草稿金额、校准等级）：主色边框 + 左侧色条，不只靠颜色
+.input.is-changed,
+.select.is-changed {
+  border-color: var(--color-accent-solid);
+  background-color: var(--color-accent-subtle);
+  box-shadow: inset 3px 0 0 var(--color-accent-solid);
+}
+
+// —— 勾选控件
+input[type='checkbox'],
+input[type='radio'] {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  margin: 0;
+  accent-color: var(--color-accent-solid);
+  cursor: pointer;
+}
+
+// 一行复选标签按内容宽度排列，不拉伸
+.form__row:has(> .form__field > input[type='checkbox']) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: a.space(2);
+}
+
+// 复选项作为可切换的标签（简历分区勾选）
+.form__field:has(> input[type='checkbox']) {
+  flex-direction: row;
+  align-items: center;
+  gap: a.space(2);
+  min-block-size: a.$control-height;
+  padding: 0 a.space(3);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: a.radius(md);
+  cursor: pointer;
+  transition: background-color a.$dur-fast ease-out, border-color a.$dur-fast ease-out;
+
+  .form__label {
+    @include a.type(body);
+    color: var(--color-text-primary);
+  }
+
+  &:has(:checked) {
+    background: var(--color-accent-subtle);
+    border-color: var(--color-accent-border);
+
+    .form__label {
+      color: var(--color-accent-text-strong);
+    }
+  }
+
+  &:has(:focus-visible) {
+    @include a.focus-ring;
+  }
+
+  input:focus-visible {
+    outline: none;
+  }
+}
+
+// 单选组作为分段选择（离职办理的“可否回聘”）
+fieldset.form__field {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: a.space(2);
+
+  > legend {
+    @include a.type(small);
+    margin-block-end: 6px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+
+  > label {
+    display: inline-flex;
+    align-items: center;
+    gap: a.space(2);
+    min-block-size: a.$control-height;
+    padding: 0 14px;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: a.radius(md);
+    cursor: pointer;
+    transition: background-color a.$dur-fast ease-out, border-color a.$dur-fast ease-out;
+
+    &:has(:checked) {
+      color: var(--color-accent-text-strong);
+      background: var(--color-accent-subtle);
+      border-color: var(--color-accent-border);
+    }
+
+    &:has(:focus-visible) {
+      @include a.focus-ring;
+    }
+
+    input:focus-visible {
+      outline: none;
+    }
+  }
+}
+
+@include a.below(sm) {
+  .input,
+  .select,
+  .textarea {
+    font-size: 1rem;
+  }
+}

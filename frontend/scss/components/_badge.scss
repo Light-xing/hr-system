@@ -1,0 +1,107 @@
+// 徽章的视觉语法：
+//   状态（data-status / data-zone）= 浅色底 + 深色字，颜色带语义；
+//   绩效档（data-grade）          = 颜色深浅表示档位高低，两端实色；
+//   类别（data-role / data-type） = 中性底 + 彩色圆点；
+//   职级（--level）               = 描边 + DIN 数字。
+@use 'sass:map';
+@use '../abstracts' as a;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  block-size: 20px;
+  padding: 0 6px;
+  font-size: a.type-size(caption);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-subtle);
+  border-radius: a.radius(sm);
+}
+
+// —— 状态
+.badge[data-status] {
+  @each $status, $c in a.$status-colors {
+    &[data-status='#{$status}'] {
+      color: map.get($c, fg);
+      background: map.get($c, bg);
+
+      @if map.get($c, strike) {
+        text-decoration-line: line-through;
+      }
+    }
+  }
+
+  // 预计值：虚线框，表示“还没发生”
+  &[data-status='ESTIMATED'] {
+    color: var(--color-text-secondary);
+    background: transparent;
+    border: 1px dashed var(--color-border-strong);
+  }
+}
+
+// —— CR 区间
+.badge--zone {
+  @each $zone, $c in a.$zone-colors {
+    &[data-zone='#{$zone}'] {
+      color: map.get($c, fg);
+      background: map.get($c, bg);
+    }
+  }
+}
+
+// —— 绩效档
+// 档位是字母（O、E+ …），用正文字体：DIN 风格的数字字体里字母 O 与数字 0 几乎一样
+.badge--grade {
+  justify-content: center;
+  min-inline-size: 26px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  @each $grade, $c in a.$grade-colors {
+    &[data-grade='#{$grade}'] {
+      color: var(--grade-#{a.slug($grade)}-fg);
+      background: var(--grade-#{a.slug($grade)}-bg);
+    }
+  }
+}
+
+// —— 职级
+.badge--level {
+  @include a.num;
+  font-size: 0.8125rem;
+  color: var(--color-text-primary);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+// —— 类别：圆点颜色区分
+.badge--role,
+.badge--type {
+  &::before {
+    content: '';
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: var(--dot, var(--color-text-tertiary));
+  }
+}
+
+.badge--role {
+  @each $role, $dot in a.$role-dots {
+    &[data-role='#{$role}'] {
+      --dot: #{$dot};
+    }
+  }
+}
+
+.badge--type {
+  @each $type, $dot in a.$type-dots {
+    &[data-type='#{$type}'] {
+      --dot: #{$dot};
+    }
+  }
+}

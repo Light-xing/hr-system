@@ -1,0 +1,17 @@
+<%-- 成长时间轴列表（本人与管理者只读查看两处复用）。需要变量 events（List<TimelineEvent>，已按日期倒序）。
+     节点颜色由样式按 data-kind 生成；进入视口时由 timeline.js 加 is-visible 触发渐显。 --%>
+<c:choose>
+  <c:when test="${empty events}"><t:empty kind="timeline"/></c:when>
+  <c:otherwise>
+  <ol class="timeline">
+    <c:forEach var="ev" items="${events}">
+    <li class="timeline__item" data-kind="${ev.kind}">
+      <time class="timeline__date" datetime="${ev.date}">${ev.date}</time>
+      <span class="timeline__kind">${ev.kind.label}</span>
+      <p class="timeline__title"><c:out value="${ev.title}"/></p>
+      <c:if test="${not empty ev.detail}"><p class="timeline__detail"><c:out value="${ev.detail}"/></p></c:if>
+    </li>
+    </c:forEach>
+  </ol>
+  </c:otherwise>
+</c:choose>

@@ -1,0 +1,34 @@
+// 共用的一次性入场关键帧（交互状态一律用 transition，不用关键帧）
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// 盖章：从稍大、模糊处落下并定住
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    scale: 1.35;
+    filter: blur(4px);
+  }
+  60% {
+    opacity: 1;
+    scale: 0.97;
+    filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0);
+  }
+}
+
+// 上浮进入（流程类内容）
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    filter: blur(4px);
+  }
+}

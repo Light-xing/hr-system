@@ -1,0 +1,9 @@
+// ============================================================
+// 样式入口：按 base → layout → components → pages 的顺序加载。
+// 全部使用 Sass 模块系统（@use / @forward），不使用已废弃的 @import。
+// 编译：npm run build:css → ../src/main/webapp/static/css/main.css
+// ============================================================
+@use 'base';
+@use 'layout';
+@use 'components';
+@use 'pages';

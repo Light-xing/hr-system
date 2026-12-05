@@ -1,0 +1,109 @@
+// ============================================================
+// 折叠区（设计点 D）
+// 开关是一条贯穿的细线，中间一枚胶囊按钮（collapse.js 把按钮文字包进 .collapse__label，
+// 并在胶囊里放一个箭头）。展开用 grid-template-rows: 0fr → 1fr 做高度过渡，
+// 同时淡入；减少动态效果时只淡入、不做高度动画。
+// ============================================================
+@use '../abstracts' as a;
+
+.collapse__toggle.btn {
+  display: flex;
+  inline-size: 100%;
+  min-block-size: 40px;
+  gap: a.space(3);
+  padding: 0;
+  color: var(--color-accent-text);
+  background: none;
+  border: 0;
+  border-radius: 0;
+
+  // 整行不缩放，只有中间的胶囊有按压反馈
+  &:not(:disabled):active {
+    scale: none;
+  }
+
+  // 两侧细线
+  &::before,
+  &::after {
+    content: '';
+    flex: 1 1 0;
+    block-size: 1px;
+    background: var(--color-border);
+  }
+
+  @include a.hover {
+    background: none;
+
+    .collapse__label {
+      background: var(--color-accent-subtle);
+      border-color: var(--color-accent-solid);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    .collapse__label {
+      @include a.focus-ring;
+    }
+  }
+}
+
+.collapse__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 32px;
+  padding: 0 a.space(3) 0 14px;
+  font-weight: 500;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-accent-border);
+  border-radius: a.radius(pill);
+  transition: background-color a.$dur-fast ease-out, border-color a.$dur-fast ease-out;
+  @include a.press;
+}
+
+.collapse__chevron {
+  @include a.icon(chevron-down, 16px);
+
+  @include a.motion-safe {
+    transition: rotate a.$dur-base a.$ease-out;
+  }
+
+  [aria-expanded='true'] > .collapse__label > & {
+    rotate: 180deg;
+  }
+}
+
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: opacity a.$dur-base ease-out;
+
+  @include a.motion-safe {
+    transition:
+      grid-template-rows a.$dur-slow a.$ease-out,
+      opacity a.$dur-slow ease-out;
+  }
+
+  &.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  // 首屏按 sessionStorage 恢复展开状态时不播放动画
+  &.is-instant {
+    transition: none;
+  }
+}
+
+.collapse__inner {
+  min-block-size: 0;
+  overflow: hidden;
+
+  // 给焦点环留出 3px，避免被 overflow 裁掉
+  > * {
+    margin: 3px;
+  }
+}

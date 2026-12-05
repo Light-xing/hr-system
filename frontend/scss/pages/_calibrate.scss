@@ -1,0 +1,155 @@
+// ============================================================
+// 绩效校准（F2）
+// 宽屏下员工表在左、实时分布在右并吸顶：改等级时不用滚动就能看到分布变化。
+// 批量设档与保存条吸在视口底部。偏离目标的档位整行标红并带警示图标。
+// ============================================================
+@use '../abstracts' as a;
+
+$flag-icon: a.icon-url(alert-triangle, #b32322);
+
+@media (min-width: 1280px) {
+  body[data-page='calibrate'] .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+
+    > * {
+      grid-column: 1 / -1;
+    }
+
+    > .filters,
+    > .cal__rate {
+      grid-column: 1;
+    }
+
+    > .page-head {
+      grid-column: 2;
+    }
+
+    > .grid--2 {
+      grid-column: 2;
+      grid-template-columns: minmax(0, 1fr);
+      position: sticky;
+      inset-block-start: a.space(5);
+    }
+  }
+}
+
+// —— 新建周期（已有周期且没有开放周期时）
+.cal__new {
+  > summary {
+    @include a.press;
+    min-block-size: a.$control-height;
+    padding: 0 a.space(3) 0 a.space(4);
+    color: var(--color-text-primary);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: a.radius(md);
+  }
+
+  &[open] > summary {
+    margin-block-end: a.space(3);
+  }
+
+  > .form {
+    @include a.card-surface;
+    max-inline-size: 720px;
+    padding: a.space(5);
+  }
+}
+
+// —— 定档表
+.cal__rate {
+  .table .select {
+    inline-size: 148px;
+    min-block-size: 32px;
+  }
+}
+
+.cal__block {
+  margin-inline-start: a.space(2);
+  font-size: a.type-size(caption);
+  color: var(--color-text-secondary);
+}
+
+// —— 批量设档条
+.cal__batch {
+  @include a.card-surface;
+  position: sticky;
+  inset-block-end: a.space(4);
+  z-index: a.z(dock);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: a.space(3);
+  padding: a.space(3) a.space(4);
+  box-shadow: var(--shadow-dock);
+
+  > .select {
+    inline-size: 160px;
+  }
+
+  > .form__field {
+    flex: 1 1 280px;
+  }
+
+  .textarea {
+    min-block-size: a.$control-height;
+    max-block-size: 140px;
+    field-sizing: content;
+  }
+}
+
+// —— 分布
+.cal__dist {
+  @include a.card-surface;
+  overflow: hidden;
+
+  .table {
+    th,
+    td {
+      padding-inline: a.space(4);
+    }
+
+    td:first-child {
+      font-weight: 500;
+    }
+  }
+
+  tr[data-bucket] td:first-child::before {
+    content: '';
+    display: inline-block;
+    inline-size: 8px;
+    block-size: 8px;
+    margin-inline-end: a.space(2);
+    vertical-align: 1px;
+    border-radius: 2px;
+  }
+
+  @each $bucket in ('HIGH', 'MID', 'LOW') {
+    tr[data-bucket='#{$bucket}'] td:first-child::before {
+      background: var(--bucket-#{$bucket});
+    }
+  }
+
+  tr.is-flagged td {
+    color: var(--color-danger-text);
+    background: var(--color-danger-subtle);
+  }
+
+  tr.is-flagged td:last-child {
+    padding-inline-end: 40px;
+    background: var(--color-danger-subtle) $flag-icon right 14px center / 16px no-repeat;
+  }
+}
+
+body[data-page='calibrate'] .chart[data-chart='distribution'] {
+  @include a.card-surface;
+  block-size: 280px;
+  padding: a.space(2);
+}
+
+// 操作条里的按钮与相邻控件同高
+.cal__batch .btn {
+  min-block-size: a.$control-height;
+}

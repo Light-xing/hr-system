@@ -1,0 +1,53 @@
+// ============================================================
+// 把抽象层的 map 用 @each 输出为 :root 上的 CSS 自定义属性。
+// 组件与 ECharts 主题（js/core/chart-theme.js）都只读这些变量。
+// ============================================================
+@use 'sass:map';
+@use 'sass:meta';
+@use '../abstracts' as a;
+
+:root {
+  color-scheme: light;
+
+  --font-sans: #{meta.inspect(a.$font-sans)};
+  --font-num: #{meta.inspect(a.$font-num)};
+  --font-mono: #{meta.inspect(a.$font-mono)};
+
+  --ease-out: #{a.$ease-out};
+  --dur-fast: #{a.$dur-fast};
+  --dur-base: #{a.$dur-base};
+  --dur-slow: #{a.$dur-slow};
+  --shadow-overlay: #{a.$shadow-overlay};
+  --shadow-dock: #{a.$shadow-dock};
+
+  // 语义颜色 → --color-<角色>
+  @each $role, $value in a.$semantic-colors {
+    --color-#{$role}: #{$value};
+  }
+
+  // 绩效档 → --grade-<slug>-bg / -fg（E+ → E-plus）
+  @each $grade, $c in a.$grade-colors {
+    --grade-#{a.slug($grade)}-bg: #{map.get($c, bg)};
+    --grade-#{a.slug($grade)}-fg: #{map.get($c, fg)};
+  }
+
+  // 强制分布三档
+  @each $bucket, $value in a.$bucket-colors {
+    --bucket-#{$bucket}: #{$value};
+  }
+
+  // 司龄勋章
+  @each $key, $value in a.$medal-colors {
+    --medal-#{$key}: #{$value};
+  }
+
+  // 时间轴事件
+  @each $kind, $value in a.$event-colors {
+    --event-#{$kind}: #{$value};
+  }
+
+  // 图表分类色
+  @each $i, $value in a.$chart-colors {
+    --chart-#{$i}: #{$value};
+  }
+}

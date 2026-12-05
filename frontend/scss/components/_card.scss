@@ -1,0 +1,105 @@
+// 卡片：白底细边框（结构靠边框与留白，不靠阴影）。子元素纵向排布、统一 16px 间距，
+// 因此卡片里直接放 .kv、.form、.alert（不经过 .card__body）也能对齐。
+@use '../abstracts' as a;
+
+$pad-x: a.space(5);
+$pad-y: 20px;
+
+.card {
+  @include a.card-surface;
+  display: flex;
+  flex-direction: column;
+  gap: a.space(4);
+  min-inline-size: 0;
+  padding: $pad-y $pad-x;
+}
+
+.card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: a.space(2) a.space(3);
+}
+
+.card__title {
+  @include a.type(heading);
+  font-weight: 600;
+}
+
+.card__body {
+  display: flex;
+  flex-direction: column;
+  gap: a.space(4);
+  min-inline-size: 0;
+}
+
+.card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: a.space(3);
+  padding-block-start: a.space(4);
+  border-block-start: 1px solid var(--color-border-separator);
+}
+
+.card--narrow {
+  inline-size: 100%;
+  max-inline-size: 560px;
+}
+
+.card--stat {
+  gap: a.space(1);
+}
+
+// 卡片里的表格贴满卡片左右边缘，行线一直画到边上
+.card > .table-wrap,
+.card__body > .table-wrap {
+  margin-inline: calc(-1 * #{$pad-x});
+  border-width: 1px 0 0;
+  border-radius: 0;
+
+  .table th:first-child,
+  .table td:first-child {
+    padding-inline-start: $pad-x;
+  }
+
+  .table th:last-child,
+  .table td:last-child {
+    padding-inline-end: $pad-x;
+  }
+}
+
+// 表格是卡片最后一个元素时，底边也贴住卡片
+.card > .table-wrap:last-child,
+.card > .card__body:last-child > .table-wrap:last-child {
+  margin-block-end: calc(-1 * #{$pad-y});
+  border-end-start-radius: a.radius(lg) - 1px;
+  border-end-end-radius: a.radius(lg) - 1px;
+}
+
+@include a.narrow(560px) {
+  .card {
+    padding: a.space(4);
+  }
+
+  .card > .table-wrap,
+  .card__body > .table-wrap {
+    margin-inline: calc(-1 * #{a.space(4)});
+
+    .table th:first-child,
+    .table td:first-child {
+      padding-inline-start: a.space(4);
+    }
+
+    .table th:last-child,
+    .table td:last-child {
+      padding-inline-end: a.space(4);
+    }
+  }
+
+  .card > .table-wrap:last-child,
+  .card > .card__body:last-child > .table-wrap:last-child {
+    margin-block-end: calc(-1 * #{a.space(4)});
+  }
+}

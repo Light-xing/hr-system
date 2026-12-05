@@ -1,0 +1,9 @@
+# 统一使用 LF：Git Bash 脚本遇到 CRLF 会报 “$'\r': command not found”
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ttf binary
+*.ttc binary
+*.png binary
+*.jpg binary
+*.pdf binary
+*.jar binary

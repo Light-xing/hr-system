@@ -1,0 +1,179 @@
+// ============================================================
+// 管理中心：员工档案、特别奖励、数据分析、离职员工库
+// ============================================================
+@use '../abstracts' as a;
+@use '../components/kv';
+
+// —— 员工档案：薪资面板的概要字段放进一张卡
+body[data-page='employee-view'] .tabs__panel > .kv {
+  @include a.card-surface;
+  padding: 20px a.space(5);
+}
+
+.employee-view__panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: a.space(2);
+}
+
+// —— 特别奖励
+.rewards__empno {
+  @include a.num;
+  margin-inline-start: a.space(1);
+  font-size: a.type-size(caption);
+  color: var(--color-text-secondary);
+}
+
+.rewards__cell-form {
+  display: inline-flex;
+  align-items: center;
+  gap: a.space(2);
+
+  // 改动过的金额沿用表单组件的 .is-changed 外观
+  .input {
+    inline-size: 132px;
+    min-block-size: 32px;
+    text-align: end;
+  }
+}
+
+// 股票授予价值：随输入实时变化的 DIN 数字
+.rewards__stock-value {
+  @include a.num;
+  font-size: a.type-size(num-lg);
+  line-height: a.leading(num-lg);
+  font-weight: 600;
+
+  &:empty::before {
+    content: '—';
+    color: var(--color-text-tertiary);
+  }
+}
+
+// —— 数据分析（R8）：左侧按部门分组的选人列表（吸顶、可滚动），右侧 2×2 图表 + 一张通栏
+.analytics {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: a.space(5);
+  align-items: start;
+}
+
+.analytics__picker {
+  @include a.card-surface;
+  position: sticky;
+  inset-block-start: a.space(5);
+  display: flex;
+  flex-direction: column;
+  gap: a.space(3);
+  max-block-size: calc(100dvh - #{a.space(7)});
+  padding: a.space(2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.analytics__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.analytics__legend {
+  @include a.type(caption);
+  padding: a.space(1) a.space(2);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.analytics__person {
+  display: flex;
+  align-items: center;
+  gap: a.space(2);
+  min-block-size: 32px;
+  padding: 0 a.space(2);
+  border-radius: a.radius(md);
+  cursor: pointer;
+  transition: background-color a.$dur-fast ease-out;
+
+  @include a.hover {
+    background: var(--color-bg-subtle);
+  }
+
+  &:has(:checked) {
+    color: var(--color-accent-text-strong);
+    background: var(--color-accent-subtle);
+  }
+
+  &:has(:disabled) {
+    color: var(--color-text-tertiary);
+    cursor: not-allowed;
+  }
+
+  &:has(:focus-visible) {
+    @include a.focus-ring(-2px);
+  }
+
+  input:focus-visible {
+    outline: none;
+  }
+
+  > span {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  // 选中后显示该员工在图表里的系列色（analytics.js 写入 --series）
+  &[style*='--series']::after {
+    content: '';
+    flex: none;
+    inline-size: 10px;
+    block-size: 10px;
+    margin-inline-start: auto;
+    background: var(--series);
+    border-radius: 3px;
+  }
+}
+
+.analytics__charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: a.space(4);
+
+  > .card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.analytics__empty {
+  grid-column: 1 / -1;
+
+  .empty {
+    min-block-size: 420px;
+  }
+}
+
+@include a.narrow(900px) {
+  .analytics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .analytics__picker {
+    position: static;
+    max-block-size: 320px;
+  }
+}
+
+@include a.narrow(720px) {
+  .analytics__charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// —— 离职详情：补偿明细是账单，计算过程是有序列表
+body[data-page='resigned-view'] .grid--2 > .card:nth-child(2) .kv {
+  @include kv.ledger;
+}
+
+.resigned__reason {
+  max-inline-size: 60ch;
+}

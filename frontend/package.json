@@ -1,0 +1,20 @@
+{
+  "name": "hr-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "公司人事管理系统 · 前端样式（Dart Sass 模块）与第三方脚本",
+  "type": "module",
+  "scripts": {
+    "build:css": "sass --no-source-map --style=compressed scss/main.scss ../src/main/webapp/static/css/main.css",
+    "watch:css": "sass --watch --no-source-map scss/main.scss ../src/main/webapp/static/css/main.css",
+    "vendor": "node scripts/copy-vendor.mjs",
+    "check:js": "node scripts/check-js.mjs",
+    "build": "npm run build:css && npm run vendor && npm run check:js"
+  },
+  "devDependencies": {
+    "sass": "^1.108.0"
+  },
+  "dependencies": {
+    "echarts": "^6.1.0"
+  }
+}
